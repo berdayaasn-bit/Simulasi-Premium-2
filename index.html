@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Akses - Simulasi TKA Belajar Sukses</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+
+        :root {
+            --vip-blue: #0f172a;
+            --vip-gold: #fbbf24;
+            --vip-gold-dark: #d97706;
+            --vip-white: #f8fafc;
+            --vip-gray: #334155;
+            --correct: #22c55e;
+            --wrong: #ef4444;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--vip-gray);
+            background-image: radial-gradient(circle at center, #334155 0%, #0f172a 100%);
+            color: var(--vip-white);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .engine-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--vip-white);
+            color: var(--vip-blue);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 4px solid var(--vip-gold);
+            position: relative;
+        }
+
+        /* SCREEN 1: LOGIN PIN */
+        .screen-pin { text-align: center; padding: 60px 30px; background: var(--vip-blue); color: var(--vip-white); }
+        .screen-pin h1 { font-family: 'Playfair Display', serif; color: var(--vip-gold); font-size: 2.5rem; margin-bottom: 10px; }
+        .pin-box { background: rgba(255,255,255,0.1); padding: 40px; border-radius: 12px; max-width: 400px; margin: 30px auto; border: 1px solid rgba(251, 191, 36, 0.3); }
+        .pin-input { width: 100%; padding: 15px; font-size: 1.5rem; text-align: center; letter-spacing: 5px; border: 2px solid var(--vip-gold); border-radius: 8px; background: var(--vip-white); color: var(--vip-blue); font-weight: bold; text-transform: uppercase; box-sizing: border-box; margin-bottom: 20px; }
+        .btn-gold { background: linear-gradient(to right, var(--vip-gold), var(--vip-gold-dark)); color: var(--vip-blue); border: none; padding: 15px 30px; font-size: 1.1rem; font-weight: 800; border-radius: 8px; cursor: pointer; width: 100%; text-transform: uppercase; transition: 0.3s; }
+        .btn-gold:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(251, 191, 36, 0.4); }
+        .error-msg { color: #fca5a5; margin-top: 10px; font-size: 0.9rem; display: none; }
+        
+        /* WARNING BADGE */
+        .security-badge { background: #fee2e2; color: #b91c1c; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 20px; font-weight: bold; border: 1px solid #f87171;}
+
+        /* SCREEN 2: QUIZ INTERFACE */
+        .screen-quiz { display: none; }
+        .quiz-header { background: var(--vip-blue); color: var(--vip-white); padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--vip-gold); }
+        .timer { background: var(--vip-gold); color: var(--vip-blue); padding: 8px 15px; border-radius: 20px; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 5px; }
+        .quiz-body { padding: 30px; }
+        .q-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 25px; line-height: 1.6; }
+        .option-btn { display: block; width: 100%; padding: 15px 20px; margin-bottom: 12px; background: var(--vip-white); border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; font-family: inherit; text-align: left; cursor: pointer; transition: 0.2s; }
+        .option-btn:hover:not(:disabled) { border-color: var(--vip-gold); background: #fef3c7; }
+
+        /* SCREEN 3: RESULT & CERT GENERATOR */
+        .screen-result { display: none; text-align: center; padding: 50px 30px; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: var(--vip-blue); color: var(--vip-gold); font-size: 4rem; font-weight: 800; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px; border: 5px solid var(--vip-gold); }
+        .cert-generator { background: #f1f5f9; padding: 30px; border-radius: 12px; margin-top: 30px; border: 1px dashed var(--vip-gray); }
+        .cert-input { width: 100%; padding: 15px; font-size: 1.2rem; border: 2px solid #94a3b8; border-radius: 8px; margin: 15px 0; text-align: center; font-family: inherit; }
+
+        /* SCREEN 4: DISQUALIFIED */
+        .screen-disqualified { display: none; text-align: center; padding: 60px 30px; background: #7f1d1d; color: white; }
+        .screen-disqualified h1 { font-size: 3rem; color: #fca5a5; margin-bottom: 10px; }
+        .screen-disqualified p { font-size: 1.2rem; line-height: 1.6; }
+
+        /* SCREEN 5: THE CERTIFICATE */
+        .screen-certificate { display: none; padding: 40px; background: url('https://www.transparenttextures.com/patterns/cubes.png'), var(--vip-white); text-align: center; position: relative; }
+        .cert-border { border: 10px solid var(--vip-blue); padding: 40px 20px; outline: 4px solid var(--vip-gold); outline-offset: -15px; background: rgba(255,255,255,0.9); }
+        .cert-logo { font-family: 'Playfair Display', serif; color: var(--vip-gold-dark); font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; letter-spacing: 2px; }
+        .cert-title { font-family: 'Playfair Display', serif; font-size: 3rem; color: var(--vip-blue); margin: 0 0 10px 0; }
+        .cert-subtitle { font-size: 1.1rem; color: #64748b; margin-bottom: 30px; }
+        .cert-name { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: var(--vip-gold-dark); border-bottom: 2px solid var(--vip-gray); display: inline-block; padding: 0 40px 10px; margin-bottom: 20px; text-transform: capitalize; }
+        .cert-desc { font-size: 1.2rem; line-height: 1.6; color: var(--vip-blue); max-width: 600px; margin: 0 auto 40px; }
+        .cert-footer { display: flex; justify-content: space-around; margin-top: 50px; }
+        .signature { border-top: 2px solid var(--vip-blue); padding-top: 10px; font-weight: 600; width: 200px; }
+        .screenshot-hint { background: #fef3c7; color: #b45309; padding: 10px; font-size: 0.9rem; border-radius: 8px; margin-top: 20px; font-weight: bold; }
+
+        .correct-ans { background: #dcfce7 !important; border-color: var(--correct) !important; }
+        .wrong-ans { background: #fee2e2 !important; border-color: var(--wrong) !important; }
+        
+        /* Modal Overlay for Warning */
+        .warning-overlay { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 999; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+        .warning-box { background: white; padding: 30px; border-radius: 12px; max-width: 400px; border: 5px solid var(--wrong); }
+        .warning-box h2 { color: var(--wrong); margin-top: 0; }
+    </style>
+</head>
+<body>
+
+<div class="engine-container">
+    
+    <!-- 1. SCREEN LOGIN PIN -->
+    <div class="screen-pin" id="screen-pin">
+        <h2 style="color: var(--vip-gold); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 3px;">Belajar Sukses</h2>
+        <h1>VIP Access</h1>
+        <p>Silakan masukkan PIN Rahasia dari Tiket Premium Anda.</p>
+        
+        <div class="security-badge">
+            🛡️ UJIAN INI DILENGKAPI SISTEM ANTI-CURANG.<br>Jangan keluar halaman saat ujian berlangsung!
+        </div>
+
+        <div class="pin-box">
+            <input type="text" id="pin-input" class="pin-input" placeholder="••••••••" maxlength="10">
+            <button class="btn-gold" onclick="verifyPIN()">BUKA BRANKAS SOAL 🔓</button>
+            <div class="error-msg" id="error-msg">❌ PIN Tidak Valid. Periksa kembali tiket Anda.</div>
+        </div>
+    </div>
+
+    <!-- 2. SCREEN QUIZ -->
+    <div class="screen-quiz" id="screen-quiz">
+        <div class="quiz-header">
+            <div>
+                <div style="font-size: 0.8rem; color: #cbd5e1;">SIMULASI TKA 2024</div>
+                <div style="font-weight: bold; font-size: 1.2rem;">Paket Premium</div>
+            </div>
+            <div class="timer" id="timer">⏱️ 15:00</div>
+        </div>
+        
+        <div class="quiz-body">
+            <div style="margin-bottom: 20px; font-weight: bold; color: var(--vip-gray); display:flex; justify-content:space-between;">
+                <span id="q-counter">Soal 1 / 5</span>
+                <span style="color: var(--wrong); font-size: 0.9rem;" id="warning-counter">Peringatan: 0/3</span>
+            </div>
+            <div class="q-text" id="q-text"></div>
+            <div id="options-area"></div>
+            
+            <button class="btn-gold" id="btn-next" style="margin-top: 30px; display: none;" onclick="nextQuestion()">SOAL BERIKUTNYA ➔</button>
+        </div>
+    </div>
+
+    <!-- 3. SCREEN RESULT -->
+    <div class="screen-result" id="screen-result">
+        <h1 style="font-family: 'Playfair Display', serif; color: var(--vip-blue);">Simulasi Selesai!</h1>
+        <p>Berikut adalah hasil kerjamu hari ini:</p>
+        <div class="score-circle" id="final-score">100</div>
+        <h2 id="result-msg" style="color: var(--vip-gold-dark);"></h2>
+
+        <div class="cert-generator" id="cert-generator" style="display: none;">
+            <h3>🎓 KLAIM SERTIFIKAT KELULUSANMU!</h3>
+            <p>Selamat! Kamu berhak mendapatkan Sertifikat VIP Belajar Sukses. Ketik namamu di bawah ini untuk dicetak pada sertifikat:</p>
+            <input type="text" id="student-name" class="cert-input" placeholder="Ketik Nama Lengkapmu...">
+            <button class="btn-gold" onclick="generateCert()">CETAK SERTIFIKAT SEKARANG 🖨️</button>
+        </div>
+        
+        <button class="btn-gold" style="margin-top: 20px; background: var(--vip-gray); color: white;" onclick="location.reload()" id="btn-retry">ULANGI SIMULASI</button>
+    </div>
+
+    <!-- 4. SCREEN DISQUALIFIED -->
+    <div class="screen-disqualified" id="screen-disqualified">
+        <h1>❌ DISKUALIFIKASI</h1>
+        <p><strong>Ujian Dihentikan Secara Otomatis.</strong></p>
+        <p>Sistem mendeteksi kamu keluar dari halaman ujian (membuka tab lain / Google) sebanyak 3 kali.</p>
+        <p>Sikap jujur lebih berharga daripada nilai yang tinggi.</p>
+        <button class="btn-gold" style="margin-top: 30px; background: white; color: #7f1d1d;" onclick="location.reload()">KEMBALI KE HALAMAN AWAL</button>
+    </div>
+
+    <!-- 5. SCREEN CERTIFICATE -->
+    <div class="screen-certificate" id="screen-certificate">
+        <div class="cert-border">
+            <div class="cert-logo">⭐ BELAJAR SUKSES ⭐</div>
+            <h1 class="cert-title">Certificate of Excellence</h1>
+            <div class="cert-subtitle">Sertifikat ini diberikan dengan bangga kepada:</div>
+            <div class="cert-name" id="display-name">Nama Siswa</div>
+            <div class="cert-desc">Telah berhasil menyelesaikan <strong>Simulasi Premium TKA 2024</strong> dengan nilai yang Sangat Memuaskan.<br>Teruslah belajar dan jadilah kebanggaan bangsa!</div>
+            <div class="cert-footer">
+                <div><div style="margin-bottom: 10px;" id="cert-date">12 Mei 2024</div><div class="signature">Tanggal Lulus</div></div>
+                <div><div style="font-family: 'Playfair Display', cursive; font-size: 1.5rem; color: var(--vip-blue); margin-bottom: 5px;">Belajar Sukses</div><div class="signature">Tim Penilai VIP</div></div>
+            </div>
+        </div>
+        <div class="screenshot-hint">📸 TIPS: Miringkan HP-mu (Landscape), lalu Screenshot layar ini!</div>
+    </div>
+
+    <!-- WARNING MODAL -->
+    <div class="warning-overlay" id="warning-modal">
+        <div class="warning-box">
+            <h2>⚠️ PERINGATAN!</h2>
+            <p>Kamu terdeteksi meninggalkan halaman ujian.</p>
+            <p style="font-weight: bold; color: var(--wrong); font-size: 1.2rem;">Peringatan ke-<span id="warn-count-display">1</span> dari 3</p>
+            <p style="font-size: 0.9rem; color: #64748b;">Jika mencapai 3 kali, ujianmu akan otomatis dibatalkan (Diskualifikasi).</p>
+            <button class="btn-gold" onclick="closeWarning()">SAYA MENGERTI</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const SECRET_PIN = "SUKSES100";
+    const TIME_LIMIT_MINUTES = 15;
+    const PASSING_GRADE = 80;
+    const MAX_WARNINGS = 3;
+
+    const quizData = [
+        { q: "[LITERASI] Bacalah kalimat berikut: 'Pagi ini udara sangat sejuk, embun masih menempel di dedaunan.' Berdasarkan kalimat tersebut, latar waktu kejadian adalah...", options: ["Siang hari", "Pagi hari", "Sore hari", "Malam hari"], correct: 1 },
+        { q: "[NUMERASI] Ibu membeli 3 kotak pensil. Setiap kotak berisi 12 pensil. Jika ibu membagikan pensil tersebut kepada 4 anaknya sama rata, berapa pensil yang diterima tiap anak?", options: ["6 pensil", "7 pensil", "8 pensil", "9 pensil"], correct: 3 },
+        { q: "[PANCASILA] Mengutamakan musyawarah untuk mencapai mufakat merupakan pengamalan Pancasila sila ke-...", options: ["Satu", "Dua", "Tiga", "Empat"], correct: 3 },
+        { q: "[SAINS] Proses perpindahan panas dari matahari ke bumi yang membuat tubuh kita terasa hangat disebut...", options: ["Konduksi", "Konveksi", "Radiasi", "Evaporasi"], correct: 2 },
+        { q: "[LOGIKA HOTS] Jika semua burung bisa terbang, dan Penguin adalah burung. Maka kesimpulan logis yang BENAR secara teori kalimat adalah...", options: ["Penguin tidak bisa terbang.", "Penguin bisa terbang.", "Penguin bukan burung.", "Burung adalah penguin."], correct: 1 }
+    ];
+
+    let currentQ = 0; let score = 0; let answered = false; let timerInterval;
+    let warnings = 0; let quizActive = false;
+
+    // --- ANTI-CHEAT SYSTEM ---
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && quizActive) {
+            warnings++;
+            document.getElementById('warning-counter').innerText = `Peringatan: ${warnings}/${MAX_WARNINGS}`;
+            
+            if (warnings >= MAX_WARNINGS) {
+                disqualifyUser();
+            } else {
+                document.getElementById('warn-count-display').innerText = warnings;
+                document.getElementById('warning-modal').style.display = 'flex';
+            }
+        }
+    });
+
+    function closeWarning() {
+        document.getElementById('warning-modal').style.display = 'none';
+    }
+
+    function disqualifyUser() {
+        quizActive = false;
+        clearInterval(timerInterval);
+        document.getElementById('screen-quiz').style.display = 'none';
+        document.getElementById('warning-modal').style.display = 'none';
+        document.getElementById('screen-disqualified').style.display = 'block';
+    }
+    // -------------------------
+
+    function verifyPIN() {
+        const input = document.getElementById('pin-input').value.toUpperCase().trim();
+        if(input === SECRET_PIN) {
+            document.getElementById('screen-pin').style.display = 'none';
+            document.getElementById('screen-quiz').style.display = 'block';
+            quizActive = true; // Activate anti-cheat
+            startTimer(TIME_LIMIT_MINUTES * 60);
+            loadQuestion();
+        } else {
+            document.getElementById('error-msg').style.display = 'block';
+        }
+    }
+
+    function startTimer(duration) {
+        let timer = duration, minutes, seconds;
+        const display = document.getElementById('timer');
+        timerInterval = setInterval(function () {
+            minutes = parseInt(timer / 60, 10);
+            seconds = parseInt(timer % 60, 10);
+            minutes = minutes < 10 ? "0" + minutes : minutes;
+            seconds = seconds < 10 ? "0" + seconds : seconds;
+            display.textContent = `⏱️ ${minutes}:${seconds}`;
+
+            if (--timer < 0) {
+                clearInterval(timerInterval);
+                alert("WAKTU HABIS! Kuis akan ditutup dan nilai dihitung.");
+                showResult();
+            }
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        answered = false;
+        const qData = quizData[currentQ];
+        document.getElementById('q-counter').innerText = `Soal ${currentQ + 1} / ${quizData.length}`;
+        document.getElementById('q-text').innerText = qData.q;
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+        
+        qData.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => selectAnswer(idx, btn);
+            optionsArea.appendChild(btn);
+        });
+        document.getElementById('btn-next').style.display = 'none';
+    }
+
+    function selectAnswer(idx, btn) {
+        if(answered) return;
+        answered = true;
+        const qData = quizData[currentQ];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if(idx === qData.correct) {
+            score++;
+            btn.classList.add('correct-ans');
+            btn.innerHTML += " ✅";
+        } else {
+            btn.classList.add('wrong-ans');
+            btn.innerHTML += " ❌";
+            allBtns[qData.correct].classList.add('correct-ans');
+            allBtns[qData.correct].innerHTML += " ✅";
+        }
+        document.getElementById('btn-next').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if(currentQ < quizData.length) loadQuestion();
+        else { clearInterval(timerInterval); showResult(); }
+    }
+
+    function showResult() {
+        quizActive = false; // Deactivate anti-cheat
+        document.getElementById('screen-quiz').style.display = 'none';
+        document.getElementById('screen-result').style.display = 'block';
+        const finalScore = Math.round((score / quizData.length) * 100);
+        document.getElementById('final-score').innerText = finalScore;
+        const msg = document.getElementById('result-msg');
+        if(finalScore >= PASSING_GRADE) {
+            msg.innerText = "Luar Biasa! Kamu Lulus Standar VIP!";
+            msg.style.color = "var(--correct)";
+            document.getElementById('cert-generator').style.display = 'block';
+            document.getElementById('btn-retry').style.display = 'none';
+        } else {
+            msg.innerText = "Nilaimu belum mencapai batas sertifikat (Min. 80). Yuk coba lagi!";
+            msg.style.color = "var(--wrong)";
+        }
+    }
+
+    function generateCert() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        if(nameInput === "") { alert("Ketik namamu dulu ya!"); return; }
+        const today = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('cert-date').innerText = today.toLocaleDateString('id-ID', options);
+        document.getElementById('display-name').innerText = nameInput;
+        document.getElementById('screen-result').style.display = 'none';
+        document.getElementById('screen-certificate').style.display = 'block';
+        document.body.style.background = "#cbd5e1";
+    }
+</script>
+
+</body>
+</html>
